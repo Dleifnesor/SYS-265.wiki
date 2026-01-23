@@ -198,18 +198,6 @@ Verify zone exists:
 Get-DnsServerZone -ComputerName ad01 | Select-Object ZoneName, ZoneType
 ```
 
-## Reference Information
-
-### SYS255 pfSense Configuration
-Reference lab document for detailed pfSense setup if issues occur.
-
-### Key Concepts
-- Server Core management via PowerShell and sconfig
-- Active Directory forest installation via CLI
-- Remote server management from GUI system
-- DNS forward and reverse lookup zones
-- Domain integration and authentication
-
 ## Notes
 
 - DHCP timeout during pfSense interface configuration is normal
