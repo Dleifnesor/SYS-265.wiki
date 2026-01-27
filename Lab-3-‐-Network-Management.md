@@ -28,6 +28,89 @@ You should have a newly provisioned Linux server called nmon01.
 - disable root SSH
 - manage with your sudo account via PuTTY or Powershell/SSH from mgmt01 (FYI: last reminder)
 
+### Disable Root SSH Login
+
+1. Edit the SSH configuration file:
+
+```bash
+sudo nano /etc/ssh/sshd_config
+```
+
+2. Find and modify the following line (or add it if it doesn't exist):
+
+```bash
+PermitRootLogin no
+```
+
+3. Restart the SSH service:
+
+```bash
+sudo systemctl restart sshd
+```
+
+### Domain Join nmon01 to DanielR.local
+
+1. Install required packages:
+
+```bash
+sudo dnf install realmd sssd oddjob oddjob-mkhomedir adcli samba-common-tools -y
+```
+
+2. Discover the domain:
+
+```bash
+sudo realm discover DanielR.local
+```
+
+3. Join the domain (you'll be prompted for AD administrator credentials):
+
+```bash
+sudo realm join -U Administrator DanielR.local
+```
+
+4. Verify the domain join:
+
+```bash
+sudo realm list
+```
+
+5. Configure SSSD to allow domain users:
+
+```bash
+sudo nano /etc/sssd/sssd.conf
+```
+
+Add or modify to include:
+
+```ini
+use_fully_qualified_names = False
+fallback_homedir = /home/%u
+```
+
+6. Restart SSSD:
+
+```bash
+sudo systemctl restart sssd
+```
+
+7. Test domain authentication:
+
+```bash
+id administrator
+```
+
+8. Grant sudo privileges to domain admins (optional):
+
+```bash
+sudo visudo
+```
+
+Add:
+
+```bash
+%domain\ admins ALL=(ALL) ALL
+```
+
 ## Install and Test SNMP Client on nmon01
 
 **Heads Up:** As discussed earlier, there's Doc Drift throughout, so please focus & proceed accordingly.
