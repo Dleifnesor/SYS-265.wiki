@@ -3,9 +3,10 @@
 
 **Domain:** DanielR.local  
 **Network:** 10.0.5.0/24  
-**Monitoring Server:** nmon01 (Rocky Linux)  
+**Monitoring Server:** nmon01.DanielR.local (10.0.5.11)  
+**Web Server:** web01.DanielR.local (10.0.5.25)  
 **Zabbix Version:** 7.0 LTS  
-**Documentation Version:** 1.0  
+**Documentation Version:** 1.1  
 **Last Updated:** January 2026
 
 ---
@@ -40,15 +41,17 @@ This guide implements Zabbix 7.0 LTS as a network monitoring solution for the Da
                     Internet
                        |
                  [fw01 - pfSense]
+                    10.0.5.2
                        |
         --------------------------------
         |              |               |
     [nmon01]       [ad01]         [mgmt01]
   Zabbix Server    Win Core       Win GUI
-  10.0.5.X         10.0.5.5       10.0.5.10
+  10.0.5.11        10.0.5.5       10.0.5.10
         |
     [web01]
-   10.0.5.X
+   Rocky Linux
+   10.0.5.25
 ```
 
 ---
@@ -87,12 +90,18 @@ sudo dnf update -y
 sudo hostnamectl set-hostname nmon01.DanielR.local
 
 # Configure static IP (adjust interface name as needed)
-# Edit /etc/sysconfig/network-scripts/ifcfg-<interface>
-sudo nmcli con mod <connection-name> ipv4.addresses 10.0.5.20/24
-sudo nmcli con mod <connection-name> ipv4.gateway 10.0.5.2
-sudo nmcli con mod <connection-name> ipv4.dns "10.0.5.5"
-sudo nmcli con mod <connection-name> ipv4.method manual
-sudo nmcli con up <connection-name>
+# First, find your connection name
+nmcli con show
+
+# Then configure (replace 'System eth0' with your actual connection name)
+sudo nmcli con mod "System eth0" ipv4.addresses 10.0.5.11/24
+sudo nmcli con mod "System eth0" ipv4.gateway 10.0.5.2
+sudo nmcli con mod "System eth0" ipv4.dns "10.0.5.5"
+sudo nmcli con mod "System eth0" ipv4.method manual
+sudo nmcli con up "System eth0"
+
+# Verify IP is set correctly
+ip addr show
 
 # Disable SELinux (or configure policies)
 sudo setenforce 0
@@ -196,7 +205,7 @@ sudo systemctl status zabbix-agent2
 
 ### Step 6: Web Interface Setup
 
-1. Open web browser and navigate to: `http://nmon01.DanielR.local/zabbix`
+1. Open web browser and navigate to: `http://10.0.5.11/zabbix` or `http://nmon01.DanielR.local/zabbix`
 2. Follow the installation wizard:
    - **Welcome screen**: Click "Next step"
    - **Pre-requisites**: Verify all OK, click "Next step"
@@ -255,7 +264,7 @@ Copy-Item -Path "C:\Downloads\zabbix_agent2-7.0.0-windows-amd64-openssl.msi" -De
 Enter-PSSession -ComputerName ad01
 
 # Install Zabbix Agent silently
-msiexec /i C:\temp\zabbix_agent2-7.0.0-windows-amd64-openssl.msi /qn SERVER=10.0.5.20 SERVERACTIVE=10.0.5.20 HOSTNAME=ad01.DanielR.local
+msiexec /i C:\temp\zabbix_agent2-7.0.0-windows-amd64-openssl.msi /qn SERVER=10.0.5.11 SERVERACTIVE=10.0.5.11 HOSTNAME=ad01.DanielR.local
 
 # Verify installation
 Get-Service "Zabbix Agent 2"
@@ -280,8 +289,8 @@ Get-Content "C:\Program Files\Zabbix Agent 2\zabbix_agent2.conf" | Select-String
 
 Expected output:
 ```
-Server=10.0.5.20
-ServerActive=10.0.5.20
+Server=10.0.5.11
+ServerActive=10.0.5.11
 Hostname=ad01.DanielR.local
 ```
 
@@ -292,8 +301,8 @@ Hostname=ad01.DanielR.local
 1. Download agent from https://www.zabbix.com/download_agents
 2. Run MSI installer
 3. During installation, enter:
-   - **Server**: `10.0.5.20`
-   - **ServerActive**: `10.0.5.20`
+   - **Server**: `10.0.5.11`
+   - **ServerActive**: `10.0.5.11`
    - **Hostname**: `mgmt01.DanielR.local`
 4. Complete installation
 
@@ -329,11 +338,19 @@ zabbix_get -s 10.0.5.10 -k agent.version   # mgmt01
 ```bash
 # Set static IP and hostname
 sudo hostnamectl set-hostname web01.DanielR.local
-sudo nmcli con mod <connection-name> ipv4.addresses 10.0.5.25/24
-sudo nmcli con mod <connection-name> ipv4.gateway 10.0.5.2
-sudo nmcli con mod <connection-name> ipv4.dns "10.0.5.5"
-sudo nmcli con mod <connection-name> ipv4.method manual
-sudo nmcli con up <connection-name>
+
+# Configure static IP (find your connection name first)
+nmcli con show
+
+# Configure IP (replace 'System eth0' with your actual connection name)
+sudo nmcli con mod "System eth0" ipv4.addresses 10.0.5.25/24
+sudo nmcli con mod "System eth0" ipv4.gateway 10.0.5.2
+sudo nmcli con mod "System eth0" ipv4.dns "10.0.5.5"
+sudo nmcli con mod "System eth0" ipv4.method manual
+sudo nmcli con up "System eth0"
+
+# Verify
+ip addr show
 
 # Update system
 sudo dnf update -y
@@ -362,8 +379,8 @@ sudo nano /etc/zabbix/zabbix_agent2.conf
 
 Update the following lines:
 ```
-Server=10.0.5.20
-ServerActive=10.0.5.20
+Server=10.0.5.11
+ServerActive=10.0.5.11
 Hostname=web01.DanielR.local
 ```
 
@@ -411,7 +428,7 @@ Zabbix can monitor pfSense using SNMP (agentless).
    - **Action**: Pass
    - **Interface**: LAN
    - **Protocol**: UDP
-   - **Source**: 10.0.5.20 (nmon01)
+   - **Source**: 10.0.5.11 (nmon01)
    - **Destination**: LAN address (10.0.5.2)
    - **Destination Port**: 161
    - **Description**: Zabbix SNMP Monitoring
@@ -599,10 +616,6 @@ Configure:
 - **Type**: Calculated
 - **Key**: custom.hosts.unavailable
 - **Formula**: 
-```
-last(//agent.ping)+last(//agent.ping)+last(//agent.ping)+last(//agent.ping)
-```
-Replace with actual host references:
 ```
 last(/ad01.DanielR.local/agent.ping)+last(/mgmt01.DanielR.local/agent.ping)+last(/web01.DanielR.local/agent.ping)+last(/fw01.DanielR.local/icmpping)
 ```
@@ -945,7 +958,7 @@ Get-Service "Zabbix Agent 2"
 Get-Content "C:\Program Files\Zabbix Agent 2\zabbix_agent2.log" -Tail 50
 
 # Test from agent machine to server
-Test-NetConnection -ComputerName 10.0.5.20 -Port 10051
+Test-NetConnection -ComputerName 10.0.5.11 -Port 10051
 
 # Verify firewall
 Get-NetFirewallRule -DisplayName "Zabbix*"
@@ -958,7 +971,7 @@ sudo systemctl status zabbix-agent2
 sudo journalctl -u zabbix-agent2 -f
 
 # Test connectivity to server
-telnet 10.0.5.20 10051
+telnet 10.0.5.11 10051
 
 # Check firewall
 sudo firewall-cmd --list-all
@@ -1126,7 +1139,7 @@ snmpwalk -v2c -c public <SNMP_HOST> system
         |                   |                   |
    [ad01]              [mgmt01]            [nmon01]
    Win Core            Win GUI             Rocky Linux
-   10.0.5.5            10.0.5.10           10.0.5.20
+   10.0.5.5            10.0.5.10           10.0.5.11
    Agent: 10050        Agent: 10050        Server: 10051
                                            Agent: 10050
                                            Web: 80/443
@@ -1138,10 +1151,19 @@ snmpwalk -v2c -c public <SNMP_HOST> system
 ```
 
 **Monitoring Relationships:**
-- nmon01 → ad01 (Zabbix Agent, Port 10050)
-- nmon01 → mgmt01 (Zabbix Agent, Port 10050)
-- nmon01 → web01 (Zabbix Agent, Port 10050)
-- nmon01 → fw01 (SNMP, Port 161)
-- nmon01 → nmon01 (Self-monitoring via local agent)
+- nmon01 (10.0.5.11) → ad01 (Zabbix Agent, Port 10050)
+- nmon01 (10.0.5.11) → mgmt01 (Zabbix Agent, Port 10050)
+- nmon01 (10.0.5.11) → web01 (Zabbix Agent, Port 10050)
+- nmon01 (10.0.5.11) → fw01 (SNMP, Port 161)
+- nmon01 (10.0.5.11) → nmon01 (Self-monitoring via local agent)
+
+---
+
+## Document Version History
+
+| Version | Date | Changes | Author |
+|---------|------|---------|--------|
+| 1.0 | 2026-01-27 | Initial documentation | SYS265 Team |
+| 1.1 | 2026-01-27 | Updated with specific IPs (nmon01: 10.0.5.11, web01: 10.0.5.25) | SYS265 Team |
 
 ---
