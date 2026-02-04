@@ -248,13 +248,13 @@ On a machine with GUI (like mgmt01), download:
 - URL: https://www.zabbix.com/download_agents
 - Version: 7.0 LTS
 - OS: Windows (MSI, 64-bit)
-- Download: `zabbix_agent2-7.0.0-windows-amd64-openssl.msi`
+- Download: `zabbix_agent2-7.4.6-windows-amd64-openssl.msi`
 
 **Step 2: Transfer to ad01**
 
 ```powershell
 # From mgmt01 or another machine, copy to ad01
-Copy-Item -Path "C:\Downloads\zabbix_agent2-7.0.0-windows-amd64-openssl.msi" -Destination "\\ad01\c$\temp\" -Force
+Copy-Item -Path "C:\Downloads\zabbix_agent2-7.4.6-windows-amd64-openssl.msi" -Destination "\\ad01\c$\temp\" -Force
 ```
 
 **Step 3: Install on ad01 (via PowerShell)**
@@ -264,7 +264,7 @@ Copy-Item -Path "C:\Downloads\zabbix_agent2-7.0.0-windows-amd64-openssl.msi" -De
 Enter-PSSession -ComputerName ad01
 
 # Install Zabbix Agent silently
-msiexec /i C:\temp\zabbix_agent2-7.0.0-windows-amd64-openssl.msi /qn SERVER=10.0.5.11 SERVERACTIVE=10.0.5.11 HOSTNAME=ad01.DanielR.local
+msiexec /i C:\temp\zabbix_agent2-7.4.6-windows-amd64-openssl.msi /qn SERVER=10.0.5.11 SERVERACTIVE=10.0.5.11 HOSTNAME=ad01.DanielR.local
 
 # Verify installation
 Get-Service "Zabbix Agent 2"
