@@ -18,8 +18,6 @@ use:
 - update `/etc/hosts` file to include your hostname
 - configure domain suffix in netplan nameservers section
 
-**Heads Up:** As discussed earlier, there's Doc Drift throughout, so please focus & proceed accordingly.
-
 Network system, DNS records, hostname, domain suffix, named sudo user, & disable remote root SSH ... just via Ubuntu and not CentOS.
 
 **Note:** Ubuntu has a different group for admins than RockyOS. 
