@@ -7,8 +7,6 @@
 
 ### Setup Notes
 
-💡 This may prove more interesting than first expected, since your docker system is running Ubuntu server.
-
 You will need to figure out how to use:
 
 - netplan to configure a static IP address using `/etc/netplan/00-installer-config.yaml`
