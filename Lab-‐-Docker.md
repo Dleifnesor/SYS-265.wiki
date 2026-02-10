@@ -197,9 +197,6 @@ nslookup docker01-DanielR.DanielR.local
 nslookup 10.0.5.12
 ```
 
-### Deliverable 1
-
-Screenshot showing PuTTY or PowerShell SSH session from mgmt01 (use hostname, not IP address). Elevate to root using `sudo -i` and within the session, ping champlain.edu.
 
 ---
 
@@ -297,11 +294,6 @@ sudo systemctl status sshd
 
 This workflow ensures all components are properly configured before starting the lab exercises.
 
----
-
-## Deliverables
-
-### Deliverable 1
 
 ---
 
@@ -556,7 +548,7 @@ docker rmi hello-world
 - No permission errors
 - Docker service shows as "active (running)"
 
-### Deliverable 2
+
 
 Confirm the Docker Service is running and provide a screenshot:
 
@@ -566,7 +558,6 @@ sudo systemctl status docker
 
 You should see "active (running)" in the output.
 
-### Deliverable 3
 
 Confirm that your sudo user can access Docker and print out version information:
 
@@ -612,7 +603,7 @@ Before running hello-world, understand these concepts:
 - Stopped/Exited: Container has finished executing
 - Removed: Container is deleted (image remains)
 
-### Deliverable 4
+
 
 Run the Docker hello-world application as your named user:
 
@@ -635,7 +626,7 @@ This demonstrates Docker's ability to automatically pull images from registries 
 
 Docker Compose is now installed as a plugin during the Docker installation. The modern syntax uses `docker compose` (two words) instead of `docker-compose` (hyphenated).
 
-### Deliverable 5
+
 
 Verify Docker Compose is installed and check the version:
 
@@ -654,7 +645,7 @@ Docker Compose version v2.30.0
 
 The following command pulls down an Arch Linux based [docker image](https://hub.docker.com/_/archlinux), invokes it in a container, and runs `/bin/echo "HELLO SYS-265 SNOWY DAYS"` before deleting the container.
 
-### Deliverable 6
+
 
 Run the Arch Linux container with a custom message:
 
@@ -703,7 +694,7 @@ The following commands will:
 3. Invoke a container of the stored Ubuntu image as well as an interactive bash command prompt
 4. Print out the kernel being used by the Ubuntu container
 
-### Deliverable 7
+
 
 Run the following commands:
 
@@ -738,7 +729,7 @@ The following command will pull down the image, application and dependencies ass
 docker run -d -P training/webapp python app.py
 ```
 
-### Deliverable 8
+
 
 Research the docker run command. What does the `-d` and `-P` mean?
 
@@ -817,7 +808,7 @@ sudo ufw disable
 
 **Note:** Docker bypasses ufw rules by default. Docker ports are exposed through iptables rules that take precedence over ufw.
 
-### Deliverable 9
+
 
 Access the web application from mgmt01. Use the hostname, not the IP address:
 
@@ -884,7 +875,7 @@ Parse instructions on [Quickstart: Compose and WordPress](https://github.com/doc
 
 ### Important Warning
 
-💣 Typing a docker-compose.yml file by hand can be an exercise in frustration, if this is the first time you've attempted it. The yml markup parsing is strictly enforced by docker-compose and is very easy to get wrong. **Absolutely never use a tab.** Figure out how you can copy/paste into a file.
+ Typing a docker-compose.yml file by hand can be an exercise in frustration, if this is the first time you've attempted it. The yml markup parsing is strictly enforced by docker-compose and is very easy to get wrong. **Absolutely never use a tab.** Figure out how you can copy/paste into a file.
 
 ### Example docker-compose.yml for WordPress
 
@@ -938,7 +929,7 @@ docker compose up -d
 
 **Important:** Use `docker compose` (two words) not `docker-compose` (hyphenated).
 
-### Deliverable 10
+
 
 Access your WordPress installation from mgmt01 using the hostname:
 
@@ -970,42 +961,20 @@ docker compose up -d
 docker compose restart
 ```
 
-### Deliverable 11
 
-Provide a link to your tech journal entry for this lab. Your entry should include:
 
-#### Required Topics
-
-1. **Network Configuration on Ubuntu**
-   - How to configure netplan for static IP addresses
-   - Modern syntax using `routes:` instead of deprecated `gateway4:`
-   - How to disable cloud-init network management
-   - Testing and applying netplan configurations
-
-2. **User Administration Differences**
+ **User Administration Differences**
    - Difference between Ubuntu's `sudo` group and CentOS/Rocky's `wheel` group
    - How to add users to the sudo group
    - How to verify group membership
 
-3. **Essential Docker Commands**
+ **Essential Docker Commands**
    - `docker run` with various flags (`-d`, `-P`, `-p`, `-it`, `--rm`, `--name`)
    - `docker ps` and `docker ps -a`
    - `docker images`
    - `docker stop/start/restart`
    - `docker compose up/down/ps/logs` (modern plugin syntax)
    - Image and container management
-
-4. **Reflection**
-   - What challenges did you encounter?
-   - What did you learn about containers vs VMs?
-   - How does Docker networking work?
-
-**Quality Standards:** We are raising the bar on tech journal entries. They should be:
-- Useful as a reference for future labs
-- Well-formatted with proper markdown
-- Include code blocks with syntax highlighting
-- Contain actual commands you used (not just theory)
-- Include any troubleshooting steps you discovered
 
 ---
 
@@ -1231,24 +1200,3 @@ docker run -d -p 8080:80 --name webserver nginx
 - [Docker Security Best Practices](https://docs.docker.com/engine/security/)
 - [CIS Docker Benchmark](https://www.cisecurity.org/benchmark/docker)
 - [Ubuntu Security](https://ubuntu.com/security)
-
----
-
-## Lab Completion Checklist
-
-Before submitting, verify you have completed:
-
-- [ ] Configured static IP using netplan with DanielR.local domain
-- [ ] Set hostname to docker01-DanielR
-- [ ] Created sudo user and disabled root SSH login
-- [ ] Installed Docker Engine and all components
-- [ ] Added user to docker group (can run docker without sudo)
-- [ ] Verified Docker service is enabled and running
-- [ ] Completed all 11 deliverables with screenshots
-- [ ] Tested SSH access from mgmt01 using hostname
-- [ ] Successfully ran hello-world container
-- [ ] Deployed and accessed WordPress using docker compose
-- [ ] Created comprehensive tech journal entry
-- [ ] Documented all commands used and troubleshooting steps
-
-**Reminder:** Access all services by hostname (docker01-DanielR.DanielR.local), not by IP address!
