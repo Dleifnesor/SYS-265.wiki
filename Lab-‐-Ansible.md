@@ -40,6 +40,18 @@ nslookup ansible1-danielr ad01-danielr
 nslookup ansible2-danielr ad01-danielr
 ```
 
+---
+
+## Phase 2: Provision VMs on Proxmox
+
+Spin up three new VMs from your existing templates:
+
+- `controller-danielr` — Ubuntu, 10.0.5.90
+- `ansible1-danielr` — Ubuntu, 10.0.5.91
+- `ansible2-danielr` — Rocky Linux, 10.0.5.92
+
+Set static IPs via netplan (Ubuntu) or nmcli (Rocky). Example for Ubuntu (`/etc/netplan/00-installer-config.yaml`):
+
 ```yaml
 network:
   version: 2
@@ -90,13 +102,9 @@ nslookup controller-danielr ad01-danielr
 ### On controller-danielr
 
 ```bash
-# Create your named sudo user (replace 'daniel' with your name)
+# Create your named sudo user
 sudo adduser daniel
 sudo usermod -aG sudo daniel
-
-# Create deployer
-sudo adduser deployer
-sudo usermod -aG sudo deployer
 ```
 
 ### On ansible1-danielr and ansible2-danielr
@@ -104,11 +112,11 @@ sudo usermod -aG sudo deployer
 SSH in as your initial admin account and run:
 
 ```bash
-sudo adduser deployer
-sudo usermod -aG sudo deployer
+sudo adduser daniel
+sudo usermod -aG sudo daniel
 ```
 
-Use the same password for `deployer` on all three hosts.
+Use the same password for `daniel` across all three hosts.
 
 ---
 
@@ -152,16 +160,15 @@ Expected: DNS resolves `controller-danielr` to `10.0.5.90`, all pings succeed.
 
 > **Screenshot:** Terminal showing nslookup output and three successful pings.
 
-### Deliverable 2 — Switch to deployer, elevate to root
+### Deliverable 2 — Elevate to root as daniel
 
-While SSH'd into controller as your named user:
+While SSH'd into controller as daniel:
 
 ```bash
-sudo su - deployer
 sudo -i
 ```
 
-> **Screenshot:** Prompt changes from your named user -> `deployer@controller-danielr` -> `root@controller-danielr`.
+> **Screenshot:** Prompt changes from `daniel@controller-danielr` -> `root@controller-danielr`.
 
 ---
 
@@ -180,12 +187,13 @@ ansible --version
 
 ---
 
-## Phase 7: Configure Passwordless sudo for deployer
+## Phase 7: Configure Passwordless sudo for daniel
 
 Create `/etc/sudoers.d/sys265` on **all three Linux hosts** (controller, ansible1, ansible2):
 
 ```bash
-echo "deployer ALL=(ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/sys265
+echo "daniel ALL=(ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/sys265
+# Note: the lab doc references 'deployer' here — we're using 'daniel' instead
 sudo chmod 440 /etc/sudoers.d/sys265
 ```
 
@@ -197,23 +205,22 @@ sudo visudo -c
 
 ---
 
-## Phase 8: SSH Key Setup for deployer
+## Phase 8: SSH Key Setup for daniel
 
-### Generate RSA keypair on controller (as deployer)
+### Generate RSA keypair on controller (as daniel)
 
 ```bash
-sudo su - deployer
 ssh-keygen -t rsa    # enter a passphrase when prompted
 ```
 
 ### Copy public key to ansible1 and ansible2
 
 ```bash
-ssh-copy-id deployer@ansible1-danielr
-ssh-copy-id deployer@ansible2-danielr
+ssh-copy-id daniel@ansible1-danielr
+ssh-copy-id daniel@ansible2-danielr
 ```
 
-Enter deployer's password when prompted. This adds the controller's public key to each node's `~/.ssh/authorized_keys`.
+Enter daniel's password when prompted. This adds the controller's public key to each node's `~/.ssh/authorized_keys`.
 
 ### Load key into ssh-agent (4-hour lifetime)
 
@@ -226,12 +233,12 @@ ssh-add -t 14400 ~/.ssh/id_rsa
 ### Test passwordless SSH
 
 ```bash
-ssh deployer@ansible1-danielr
+ssh daniel@ansible1-danielr
 sudo -i         # should elevate without password
 exit
 exit
 
-ssh deployer@ansible2-danielr
+ssh daniel@ansible2-danielr
 sudo -i
 exit
 exit
@@ -245,7 +252,7 @@ exit
 
 ## Phase 9: Ansible Directory Structure and Inventory
 
-As the `deployer` user on controller:
+As the `daniel` user on controller:
 
 ```bash
 mkdir -p ~/ansible/roles
@@ -441,7 +448,7 @@ ansible-playbook -i inventory.txt roles/ntp.yml
 SSH into ansible1 and verify:
 
 ```bash
-ssh deployer@ansible1-danielr
+ssh daniel@ansible1-danielr
 systemctl status ntpd
 ntpq -p
 ```
@@ -475,9 +482,9 @@ Set-ItemProperty "HKLM:\Software\Microsoft\Powershell\1\ShellIds" -Name ConsoleP
 New-ItemProperty -Path HKLM:\SOFTWARE\OpenSSH -Name DefaultShell -Value "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -PropertyType String -Force
 ```
 
-### Add deployer's public key to mgmt01
+### Add daniel's public key to mgmt01
 
-From controller, copy the deployer public key:
+From controller, copy daniel's public key:
 
 ```bash
 cat ~/.ssh/id_rsa.pub
@@ -488,7 +495,7 @@ On mgmt01, create the authorized_keys file for your admin account:
 ```powershell
 # Run as administrator on mgmt01
 $authorizedKeysPath = "C:\ProgramData\ssh\administrators_authorized_keys"
-Add-Content -Path $authorizedKeysPath -Value "<paste deployer public key here>"
+Add-Content -Path $authorizedKeysPath -Value "<paste daniel public key here>"
 
 # Fix permissions (required by OpenSSH on Windows)
 icacls $authorizedKeysPath /inheritance:r /grant "SYSTEM:(F)" /grant "Administrators:(F)"
@@ -500,7 +507,7 @@ If not already present, add an A record for `mgmt01-danielr` pointing to `10.0.5
 
 ### Deliverable 9 — SSH from controller to mgmt01 PowerShell prompt
 
-From controller as deployer:
+From controller as daniel:
 
 ```bash
 ssh daniel-adm@mgmt01-danielr.DanielR.local
@@ -623,7 +630,7 @@ Expected output includes: `firefox`, `7zip`, `notepadplusplus`.
 ### Directory layout on controller
 
 ```
-/home/deployer/ansible/
+/home/daniel/ansible/
 ├── ansible.cfg
 ├── inventory.txt
 └── roles/
