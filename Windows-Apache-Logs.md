@@ -9,15 +9,10 @@ Set-Location "C:\xampp\apache\logs"
 Get-ChildItem
 ```
 
----
-
-## Deliverable 1 - Screenshot of Web Page Access
-
-No script required. Access your XAMPP web pages via browser and screenshot.
 
 ---
 
-## Deliverable 2 - List Only the Last 5 Apache Log Entries
+## List Only the Last 5 Apache Log Entries
 
 ```powershell
 Get-Content "C:\xampp\apache\logs\access.log" | Select-Object -Last 5
@@ -25,7 +20,7 @@ Get-Content "C:\xampp\apache\logs\access.log" | Select-Object -Last 5
 
 ---
 
-## Deliverable 3 - Display Only Logs Containing 404 or 400
+## Display Only Logs Containing 404 or 400
 
 ```powershell
 Get-Content "C:\xampp\apache\logs\access.log" | Where-Object { $_ -match " 404 " -or $_ -match " 400 " }
@@ -33,7 +28,7 @@ Get-Content "C:\xampp\apache\logs\access.log" | Where-Object { $_ -match " 404 "
 
 ---
 
-## Deliverable 4 - Display Only Logs That Do NOT Contain 200
+## Display Only Logs That Do NOT Contain 200
 
 ```powershell
 Get-Content "C:\xampp\apache\logs\access.log" | Where-Object { $_ -notmatch " 200 " }
@@ -41,7 +36,7 @@ Get-Content "C:\xampp\apache\logs\access.log" | Where-Object { $_ -notmatch " 20
 
 ---
 
-## Deliverable 5 - Get Error Logs from Every `.log` File with Line Numbers
+## Get Error Logs from Every `.log` File with Line Numbers
 
 ```powershell
 Get-ChildItem -Path "C:\xampp\apache\logs\" -Filter "*.log" | ForEach-Object {
@@ -53,7 +48,7 @@ Get-ChildItem -Path "C:\xampp\apache\logs\" -Filter "*.log" | ForEach-Object {
 
 ---
 
-## Deliverable 6 - Display Only IP Addresses for 404 Records
+## Display Only IP Addresses for 404 Records
 
 ```powershell
 $logs = Get-Content "C:\xampp\apache\logs\access.log"
@@ -66,7 +61,7 @@ $logs | Where-Object { $_ -match " 404 " } | ForEach-Object {
 
 ---
 
-## Deliverable 7 - Count IPs from Deliverable 6
+## Count IPs from previous script aggregation
 
 ```powershell
 $ips = Get-Content "C:\xampp\apache\logs\access.log" | Where-Object { $_ -match " 404 " } | ForEach-Object {
@@ -114,7 +109,7 @@ $ips = Get-Content $logPath | Where-Object { $_ -match " 404 " } | ForEach-Objec
 }
 $ips
 
-Write-Host "`n--- Deliverable 7: Count of 404 IPs ---"
+Write-Host "`n--- Count of 404 IPs ---"
 $ips | Group-Object | Select-Object Name, Count
 Write-Host "Total 404 IP entries: $($ips.Count)"
 ```
