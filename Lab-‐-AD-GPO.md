@@ -15,7 +15,7 @@ my path: C:/Software/.msi
 
 ---
 
-## Prerequisites
+## stuff you need to do before
 
 - AD01 joined and functional (AD DS, DNS roles installed)
 - MGMT01 joined to domain with RSAT tools available
