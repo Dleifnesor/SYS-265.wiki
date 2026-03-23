@@ -88,7 +88,6 @@ Remove-ADOrganizationalUnit -Identity "OU=Test OU,$domain" -Recursive -Confirm:$
 Write-Host "OU setup complete."
 ```
 
-**Deliverable 1:** Screenshot of PowerShell commands and output on AD01 via MGMT01 showing OU creation, object moves, and Test OU deletion.
 
 ---
 
@@ -191,14 +190,11 @@ Get-WinEvent -LogName System |
     Format-List TimeCreated, Id, LevelDisplayName, ProviderName, Message
 ```
 
-Or filter by message content directly:
+Or filter by message content:
 ```powershell
 Get-WinEvent -LogName System |
     Where-Object { $_.Message -like "*PuTTY*Deploy SW*" } |
     Format-List TimeCreated, Id, Message
 ```
 
-**Deliverable 3:**
-- Screenshot of the Event Viewer GUI showing the single System Information event from source `Application Management Group Policy` confirming the PuTTY install succeeded
-- Screenshot of the PowerShell output showing the same event
 
